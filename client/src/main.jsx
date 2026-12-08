@@ -12,7 +12,7 @@ const configuredApi=String(import.meta.env.PROD
  ? productionApi
  : (import.meta.env.VITE_API_URL||'http://localhost:5000/api')
 ).replace(/\/+$/,'');
-const api=axios.create({baseURL:configuredApi.endsWith('/api')?configuredApi:`${configuredApi}/api`,withCredentials:true,timeout:45000});
+const api=axios.create({baseURL:configuredApi.endsWith('/api')?configuredApi:`${configuredApi}/api`,withCredentials:true,timeout:0});
 // Coalesce concurrent identical GETs and retry only safe reads once after transient failures.
 // Writes are never retried automatically, preventing duplicate saves or submissions.
 const originalApiGet=api.get.bind(api);
@@ -33,7 +33,7 @@ api.get=(url,config={})=>{
 api.interceptors.response.use(response=>response,error=>{
  if(!error.response){
   error.message=error.code==='ECONNABORTED'||error.code==='ETIMEDOUT'
-   ? 'The server did not respond within 45 seconds. Please check the backend logs and retry.'
+   ? 'The server did not respond. Please check the API and database connection, then retry.'
    : 'Unable to reach the server. Check your connection and try again.';
  } else if(error.response.status>=500 && !error.response.data?.message){
   error.message='The server encountered a problem. Please retry.';
